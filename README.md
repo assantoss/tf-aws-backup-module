@@ -43,52 +43,79 @@ The solution was designed with the following principles:
 
 ## Architecture Overview
 
-```text
+```
 Tagged AWS Resources
-        |
-        v
+        ↓
 AWS Backup Selection
-        |
-        v
+        ↓
 AWS Backup Plan
-        |
-        v
+        ↓
 Primary Backup Vault (KMS encrypted)
-        |
-        v
+        ↓
 Copy Action
-        |
-        v
+        ↓
 Destination Backup Vault (cross-region / cross-account)
-Why Tag-Based Selection?
+```
+
+---
+
+## Tag-Based Selection
+
 Instead of manually selecting resources, this module uses tag-based selection.
-Example:
+
+### Example
+
+```
 Backup = true
+```
+
 Any supported AWS resource with this tag will automatically be included in the backup plan.
-Benefits:
-Scales easily across environments
-Reduces manual configuration
-Supports governance at enterprise level
-Simplifies onboarding of new resources
-Vault Lock (WORM Protection)
-Vault Lock is used to enforce immutability of backup data.
-This protects recovery points against:
-Accidental deletion
-Malicious deletion
-Ransomware attacks
-Misconfiguration
-A grace period (changeable_for_days) allows validation before the policy becomes fully enforced.
-Cross-Region and Cross-Account Strategy
+
+### Benefits
+
+- Scales easily across environments  
+- Reduces manual configuration  
+- Supports governance at enterprise level  
+- Simplifies onboarding of new resources  
+
+---
+
+## Vault Lock (WORM Protection)
+
+Vault Lock enforces immutability of backup data.
+
+It protects recovery points against:
+
+- Accidental deletion  
+- Malicious deletion  
+- Ransomware attacks  
+- Misconfiguration  
+
+A grace period (`changeable_for_days`) allows validation before the policy becomes fully enforced.
+
+---
+
+## Cross-Region and Cross-Account Strategy
+
 The solution supports backup copy actions using a destination backup vault.
-This enables:
-Disaster recovery across regions
-Isolation of backups in a separate account
-Reduced blast radius in case of compromise
-Important considerations:
-Destination vault must exist beforehand
-Proper IAM and backup vault policies must allow copy operations
-KMS permissions must be configured accordingly
-Example Usage
+
+### This enables:
+
+- Disaster recovery across regions  
+- Isolation of backups in a separate account  
+- Reduced blast radius in case of compromise  
+
+### Important considerations:
+
+- Destination vault must exist beforehand  
+- Proper IAM and backup vault policies must allow copy operations  
+- KMS permissions must be configured accordingly  
+
+---
+
+## Example Usage
+
+```hcl
 module "aws_backup" {
   source = "../../"
 
@@ -113,50 +140,84 @@ module "aws_backup" {
     Project     = "aws-backup-governance"
   }
 }
-Design Decisions
-1. Dedicated Backup Vault
+```
+
+---
+
+## Design Decisions
+
+### 1. Dedicated Backup Vault
+
 A dedicated vault centralizes recovery points and ensures consistent encryption and access control.
-2. KMS Encryption
+
+### 2. KMS Encryption
+
 The vault is encrypted using a customer-managed KMS key, providing better control over key lifecycle and compliance.
-3. Backup Plan
+
+### 3. Backup Plan
+
 Defines:
-Backup schedule
-Retention period
-Target vault
-Optional replication
-4. Dynamic Copy Action
+
+- Backup schedule  
+- Retention period  
+- Target vault  
+- Optional replication  
+
+### 4. Dynamic Copy Action
+
 The copy action is conditionally created only when a destination vault is provided.
+
 This allows flexibility between:
-Simple backup setups
-Advanced DR scenarios
-5. Vault Lock
+
+- Simple backup setups  
+- Advanced disaster recovery scenarios  
+
+### 5. Vault Lock
+
 Provides immutable backup protection and aligns with compliance and security requirements.
-6. Tag-Based Governance
-Tag-based selection ensures:
-Scalability
-Reduced operational overhead
-Consistent backup coverage
-Assumptions
-The destination backup vault already exists
-Cross-account permissions are properly configured
-The KMS key allows AWS Backup usage
-Resources are tagged correctly
-Validation
-This solution was designed focusing on scalability, security, and compliance, and while it is not deployed in a live AWS environment, it follows AWS best practices and can be applied in a real production scenario with minimal adjustments.
-You can validate the Terraform configuration locally using:
+
+### 6. Tag-Based Governance
+
+Ensures:
+
+- Scalability  
+- Reduced operational overhead  
+- Consistent backup coverage  
+
+---
+
+## Assumptions
+
+- The destination backup vault already exists  
+- Cross-account permissions are properly configured  
+- The KMS key allows AWS Backup usage  
+- Resources are tagged correctly  
+
+---
+
+## Validation
+
+This solution was designed focusing on scalability, security, and compliance. While it is not deployed in a live AWS environment, it follows AWS best practices and can be applied in a real production scenario with minimal adjustments.
+
+```bash
 terraform fmt -recursive
 terraform init
 terraform validate
-Summary
+```
+
+---
+
+## Summary
+
 This project demonstrates how to design a reusable and enterprise-ready AWS Backup strategy using Terraform.
+
 It combines:
-AWS Backup
-KMS encryption
-Tag-based selection
-Retention policies
-Cross-region / cross-account replication
-Vault Lock for immutability
-to deliver a secure, scalable, and production-ready backup solution.
-Author
-André Santos
-DevOps / SRE Engineer
+
+- AWS Backup  
+- KMS encryption  
+- Tag-based selection  
+- Retention policies  
+- Cross-region / cross-account replication  
+- Vault Lock for immutability  
+
+to deliver a secure, scalable, and production-ready backup solution!
